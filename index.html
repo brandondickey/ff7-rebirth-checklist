@@ -251,6 +251,23 @@
   .w.wind{color:#7ce0a0;border-color:#224a33;background:#0c1712}
   .w.none{color:var(--dimmer)}
   .w.res{color:var(--dimmer);border-style:dashed}
+  .boss .bwhere{
+    font-family:var(--mono);font-size:9.5px;letter-spacing:.07em;text-transform:uppercase;
+    color:var(--mako-dim);margin-top:4px;
+  }
+  .bossgroup{
+    font-family:var(--mono);font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;
+    color:var(--dimmer);margin:26px 0 9px;padding-top:16px;border-top:1px solid var(--line);
+  }
+  .ignlink{
+    display:inline-flex;align-items:center;gap:5px;margin-top:8px;
+    font-family:var(--mono);font-size:10px;letter-spacing:.06em;
+    color:var(--blue);text-decoration:none;
+    border:1px solid #24374f;background:#0d1620;
+    border-radius:99px;padding:3px 9px;white-space:nowrap;
+    transition:border-color .15s ease,color .15s ease;
+  }
+  .ignlink:hover{border-color:var(--blue);color:#d3e3ff}
   @media (max-width:560px){
     .boss{flex-direction:column;gap:6px}
     .wbadge{max-width:none;justify-content:flex-start}
@@ -345,7 +362,7 @@
       <nav class="nav" id="nav">
         <div class="navtitle">Sections</div>
         <button data-panel="story" class="on"><span class="dot"></span>Story chapters<span class="n" id="navStory">0/14</span></button>
-        <button data-panel="bosses"><span class="dot"></span>Bosses<span class="n">29</span></button>
+        <button data-panel="bosses"><span class="dot"></span>Bosses<span class="n" id="navBosses">29+7</span></button>
         <button data-panel="quests"><span class="dot"></span>Side quests<span class="n" id="navQuests">0/36</span></button>
         <button data-panel="completion"><span class="dot"></span>100% completion<span class="n" id="navExtra">0/0</span></button>
       </nav>
@@ -376,9 +393,9 @@
       <section class="panel" id="panel-bosses">
         <div class="panelhead">
           <h2>Chapter bosses &amp; elemental weaknesses</h2>
-          <div class="count"><b id="bossTotal">0</b> story fights</div>
+          <div class="count"><b id="bossTotal">0</b> story · <b id="summonTotal">0</b> optional</div>
         </div>
-        <p class="bossintro">Reference only — bosses are not tickable, so this panel never changes your progress total. Optional summon and VR fights (Titan, Phoenix, Alexander, Kujata, Bahamut Arisen, Odin, Gilgamesh) are not listed.</p>
+        <p class="bossintro">Reference only — bosses are not tickable, so this panel never changes your progress total. Story fights are grouped by chapter; the optional summons and VR fights sit in their own group at the bottom.</p>
         <div id="bosses"></div>
       </section>
 
@@ -403,7 +420,7 @@
       <footer class="note">
         <b>Chapter / quest data:</b> 14 chapters, 36 side quests across six regions. <b>Pickups:</b> weapons, summons and standout materia, with where to grab each one. <b>Saving:</b> progress is stored in this browser's local storage — clearing site data resets it.
         <b>No missables:</b> Chapter Select unlocks after the credits, so any quest you skip stays available.
-        <b>Bosses:</b> all 29 story fights with elemental weaknesses and resistances; optional summon and VR bosses are not included.
+        <b>Bosses:</b> all 29 story fights in chapter order, plus the 7 optional summons and VR fights in their own group — elemental weaknesses, resistances and phase quirks for each. <b>Walkthroughs:</b> every chapter links straight to IGN's guide for that chapter.
       </footer>
     </main>
   </div>
@@ -435,6 +452,24 @@
     { n: 13, title: "Where Angels Fear to Tread",  region: "Forgotten Capital",   summary: "The City of the Ancients and the trials inside it. The chapter everyone knew was coming." },
     { n: 14, title: "End of the World",            region: "Northern Crater",     summary: "The final dungeon and the last fights. Rolling credits unlocks Chapter Select and Hard Mode." }
   ];
+
+  /* IGN walkthrough per chapter, keyed by chapter number. All links verified live. */
+  var IGN = {
+    1:  "https://www.ign.com/wikis/final-fantasy-7-rebirth/Chapter_1_-_Fall_of_a_Hero",
+    2:  "https://www.ign.com/wikis/final-fantasy-7-rebirth/Chapter_2_-_A_New_Journey_Begins",
+    3:  "https://www.ign.com/wikis/final-fantasy-7-rebirth/Chapter_3_-_Deeper_Into_Darkness",
+    4:  "https://www.ign.com/wikis/final-fantasy-7-rebirth/Chapter_4_-_Junon_-_Dawn_of_a_New_Era",
+    5:  "https://www.ign.com/wikis/final-fantasy-7-rebirth/Chapter_5_-_Blood_in_the_Water",
+    6:  "https://www.ign.com/wikis/final-fantasy-7-rebirth/Chapter_6_-_Fool%27s_Paradise",
+    7:  "https://www.ign.com/wikis/final-fantasy-7-rebirth/Chapter_7_-_Those_Left_Behind",
+    8:  "https://www.ign.com/wikis/final-fantasy-7-rebirth/Chapter_8_-_All_That_Glitters",
+    9:  "https://www.ign.com/wikis/final-fantasy-7-rebirth/Chapter_9_-_The_Planet_Stirs",
+    10: "https://www.ign.com/wikis/final-fantasy-7-rebirth/Chapter_10_-_Watcher_of_the_Vale",
+    11: "https://www.ign.com/wikis/final-fantasy-7-rebirth/Chapter_11_-_The_Long_Shadow_of_Shinra",
+    12: "https://www.ign.com/wikis/final-fantasy-7-rebirth/Chapter_12_-_A_Golden_Key",
+    13: "https://www.ign.com/wikis/final-fantasy-7-rebirth/Chapter_13_-_Where_Angels_Fear_to_Tread",
+    14: "https://www.ign.com/wikis/final-fantasy-7-rebirth/Chapter_14_-_End_of_the_World"
+  };
 
   var REGIONS = [
     { id: "grasslands", name: "Grasslands",    unlock: 2 },
@@ -636,6 +671,25 @@
     { chapter:14, name:"Sephiroth Reborn", weak:[], tip:"The core is invulnerable until the wings fall. Wings alternate Fire (weak to Ice), Ice (weak to Fire), Lightning (weak to Wind) and Wind (weak to Lightning) — hit the opposite element." }
   ];
 
+  /* Optional summon / VR / superboss fights: no chapter of their own, so they
+     render as a separate group under the 14 chapter blocks. */
+  var SUMMON_BOSSES = [
+    { name:"Titan", where:"Grasslands shrine · 3 Divine Intel", weak:["Wind"],
+      tip:"Dodge or block its arc swings to pressure it, and fight at range so the falling rocks miss. After the first stagger it raises a barrier — break it and it stays pressured far longer than usual, which sets up the second stagger. Folio Wind skills (Wind Current, Gale Impulse) work if you have no Aerora." },
+    { name:"Phoenix", where:"Junon shrine · 3 Divine Intel", weak:["Ice"], res:["absorbs Fire"],
+      tip:"It takes no damage while its tethered creations live, so clear the flans and ogres first. Keep one ATB bar per character to interrupt Empowering Flame — cast twice uninterrupted and it follows with Rebirth Flame, which revives the tether. Never bring Fire." },
+    { name:"Alexander", where:"Corel shrine · 3 Divine Intel", weak:["Lightning"], res:["body immune until both arms are crippled"],
+      tip:"Both arms have to come off before the body takes real damage, so open on the arms with Thunder and Lightning abilities, then unload during the stagger. It banks karma levels from certain attacks and Divine Judgement hits harder the more you carry — cast Esuna to strip a level." },
+    { name:"Kujata", where:"Gongaga shrine · 3 Divine Intel", weak:["varies"], res:["absorbs its own element"],
+      tip:"It rotates through three forms: Fire form is weak to Ice, Ice form to Fire, Lightning form to Wind, and each form absorbs its own element — check before you cast. Enough damage of the right element pressures it and strips the form. Let it attune to all three and it answers with Tri-Disaster, which will wipe the party." },
+    { name:"Bahamut Arisen", where:"Cosmo Canyon shrine · 3 Divine Intel", weak:[],
+      tip:"No elemental weakness, so bring raw damage and a healer. Particles stick to whoever touches them and detonate on Gather Particles — fire a Synergy Skill or Ability to clear them and pressure him at the same time. Destroy both wings during Particle Charge for a stagger, though the window is short; letting him reach Gigaflare usually ends the run." },
+    { name:"Odin", where:"Nibel shrine · 3 Divine Intel", weak:[], res:["immune Sleep", "Deprotect / Deshell / Debrave / Defaith land"],
+      tip:"The hardest summon, because Zantetsuken is an unblockable 9999. A hidden gauge swings toward him when his hits land and toward you when you land ATB commands, spells or debuffs — evade everything and keep hitting. Revival Earrings plus Reraise on each character buy you the mistake; Reprieve on Cloud's Umbral Blade helps too." },
+    { name:"Gilgamesh", where:"Gilgamesh Island · all protorelics + 3 shrine pairs", weak:["Fire"], res:["Genji Shield absorbs all damage"],
+      tip:"Unlocked by clearing every protorelic, then the three double-summon shrines on the island. Fire and Poison both stick — Red's Poison, Yuffie's Fire Ninjutsu — but Genji Shield wipes the poison and buffs him, so keep Subversion on Cloud for Dispel. Perfect-block the blockable attacks to pressure him, dodge the red-marked unblockables, and when his countdown reaches one he casts Ultimate Illusion: Barrier everyone, since it is pure physical." }
+  ];
+
   var EXTRAS = [
     { group: "Quests & regions" },
     { id: "x-allquests", name: "All 36 side quests complete",  desc: "Unlocks the 'My Job Here Is Done' trophy." },
@@ -802,6 +856,17 @@
       }
       mid.appendChild(meta);
       mid.appendChild(el("p", null, c.summary));
+
+      if (IGN[c.n]) {
+        var ignLink = document.createElement("a");
+        ignLink.className = "ignlink";
+        ignLink.href = IGN[c.n];
+        ignLink.target = "_blank";
+        ignLink.rel = "noopener noreferrer";
+        ignLink.textContent = "IGN walkthrough ↗";
+        mid.appendChild(ignLink);
+      }
+
       top.appendChild(mid);
 
       top.appendChild(makeCheck(id, "Mark chapter " + c.n + " complete"));
@@ -923,6 +988,30 @@
   /* RENDER: BOSSES                                                     */
   /* ------------------------------------------------------------------ */
 
+  function bossRow(b) {
+    var row = el("div", "boss");
+    var main = el("div", "bmain");
+    main.appendChild(el("h4", null, b.name));
+    if (b.where) main.appendChild(el("div", "bwhere", b.where));
+    main.appendChild(el("p", null, b.tip));
+    row.appendChild(main);
+
+    var badges = el("div", "wbadge");
+    if (b.weak && b.weak.length) {
+      b.weak.forEach(function (w) {
+        var cls = /^(fire|ice|lightning|wind)$/i.test(w) ? " " + w.toLowerCase() : "";
+        badges.appendChild(el("span", "w" + cls, "weak: " + w));
+      });
+    } else {
+      badges.appendChild(el("span", "w none", "no weakness"));
+    }
+    (b.res || []).forEach(function (r) {
+      badges.appendChild(el("span", "w res", r));
+    });
+    row.appendChild(badges);
+    return row;
+  }
+
   function renderBosses() {
     var host = document.getElementById("bosses");
     host.innerHTML = "";
@@ -947,32 +1036,33 @@
         visible.length + (visible.length === 1 ? " boss" : " bosses")));
       blk.appendChild(head);
 
-      visible.forEach(function (b) {
-        var row = el("div", "boss");
-        var main = el("div", "bmain");
-        main.appendChild(el("h4", null, b.name));
-        main.appendChild(el("p", null, b.tip));
-        row.appendChild(main);
-
-        var badges = el("div", "wbadge");
-        if (b.weak && b.weak.length) {
-          b.weak.forEach(function (w) {
-            badges.appendChild(el("span", "w " + w.toLowerCase(), "weak: " + w));
-          });
-        } else {
-          badges.appendChild(el("span", "w none", "no weakness"));
-        }
-        (b.res || []).forEach(function (r) {
-          badges.appendChild(el("span", "w res", r));
-        });
-        row.appendChild(badges);
-        blk.appendChild(row);
-      });
+      visible.forEach(function (b) { blk.appendChild(bossRow(b)); });
 
       host.appendChild(blk);
     });
 
+    /* optional summons / VR fights, kept out of the chapter list on purpose */
+    var summons = SUMMON_BOSSES.filter(function (b) {
+      return matches(b.name + " " + (b.weak || []).join(" ") + " " + (b.res || []).join(" ") +
+        " " + b.tip + " " + b.where + " summon vr optional");
+    });
+    if (summons.length) {
+      shown += summons.length;
+      host.appendChild(el("div", "bossgroup", "Optional — summons, VR & superbosses"));
+
+      var sblk = el("div", "bossch");
+      var shead = el("div", "bosschhead");
+      shead.appendChild(el("h3", null, "Summon & VR fights"));
+      shead.appendChild(el("span", "chn",
+        summons.length + (summons.length === 1 ? " fight" : " fights")));
+      sblk.appendChild(shead);
+      summons.forEach(function (b) { sblk.appendChild(bossRow(b)); });
+      host.appendChild(sblk);
+    }
+
     document.getElementById("bossTotal").textContent = String(BOSSES.length);
+    document.getElementById("summonTotal").textContent = String(SUMMON_BOSSES.length);
+    document.getElementById("navBosses").textContent = BOSSES.length + "+" + SUMMON_BOSSES.length;
     if (shown === 0) host.appendChild(emptyState());
   }
 
